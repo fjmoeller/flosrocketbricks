@@ -2,6 +2,66 @@
   {
     "company": "",
     "region": [
+      "USA"
+    ],
+    "links": [
+    ],
+    "type": "spacecraft",
+    "id": 262,
+    "title": "Dragonfly",
+    "altTitles": [
+    ],
+    "tags": [],
+    "designer": "SkySaac",
+    "lastUpdate": "2026-12-14",
+    "dateCreated": "2026-12-14",
+    "related": [
+    ],
+    "updateMessage": "",
+    "mocDescription": "This is a MOC of the Dragonfly drone.",
+    "rocketDescription": "Dragonfly is a mission by NASA to visit Saturns moon Titan. It is a nuclear powered quadcopter that will be able to fly hrough Titans thick atmosphere. It is planned to launch in 2034 onboard a Falcon Heavy.",
+    "internalColor": "",
+    "scale": "110",
+    "parts": 22,
+    "dimensions": "3.4x3.5x2.3cm",
+    "stability": -1,
+    "difficulty": -1,
+    "fanPictures": [],
+    "smallCoverImage": "assets/mocImages/110/usa/dragonfly/110-dragonfly-v1.0.jpg",
+    "pictures": [
+      "https://files.flosrocketbackend.com/mocs/110/usa/dragonfly/v1.0/Dragonfly_V1.0_1.jpg"
+    ],
+    "versions": [
+      {
+        "changelog": "",
+        "versionExtra": "",
+        "files": [
+          {
+            "description": "The digital io file of the spacecraft",
+            "type": "io",
+            "export": true,
+            "viewer": "V2",
+            "link": "https://files.flosrocketbackend.com/mocs/110/usa/dragonfly/v1.0/Dragonfly_V1.0.io",
+            "name": "Dragonfly_V1.0.io"
+          }
+        ],
+        "version": "V1.0"
+      }
+    ],
+    "companyExtra": "",
+    "regionExtra": "",
+    "typeExtra": "",
+    "designerExtra": "",
+    "internalColorExtra": "",
+    "scaleExtra": "",
+    "partsExtra": "",
+    "dimensionsExtra": "",
+    "stabilityExtra": "",
+    "difficultyExtra": ""
+  },
+  {
+    "company": "",
+    "region": [
       "China"
     ],
     "links": [

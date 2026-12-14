@@ -166,19 +166,31 @@ export class FileExportService {
   }
 
   async extractLdrFile(file: Response): Promise<string> {
-    try {
-      const blob = await file.blob();
-      const options = {password: "soho0909", filenameEncoding: "utf-8"};
-      const entries = await (new zip.ZipReader(new zip.BlobReader(blob), options)).getEntries();
-      const model = entries.find(e => e.filename == "model.ldr");
-      if (model && model.getData) {
-        const blob = await model.getData(new zip.BlobWriter());
-        return await blob.text();
-      }
-    } catch (e) {
-      console.error("Error extracting ldr from io file!", e);
+    if (!file.ok) {
+      throw new Error(`Failed to fetch file: ${file.status} ${file.statusText}`);
     }
-    return "";
+
+    const blob = await file.blob();
+    const zipReader = new zip.ZipReader(new zip.BlobReader(blob), {
+      password: "soho0909",
+    });
+
+    try {
+      const entries = await zipReader.getEntries({
+        filenameEncoding: "utf-8",
+      });
+
+      const model = entries.find((e) => !e.directory && e.filename === "model.ldr");
+      if (!model) {
+        return "";
+      }
+
+      return await model.getData(new zip.TextWriter("utf-8"), {
+        password: "soho0909",
+      });
+    } finally {
+      await zipReader.close();
+    }
   }
 
   private parseSubmodels(submodels: string[]) {

@@ -7,9 +7,9 @@ import {
   CommentDeleteRequest,
   CommentEditRequest, CommentSeenRequest, CommentAdminResponse
 } from "../model/comments";
-import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {map, Observable, tap} from "rxjs";
 import {isPlatformBrowser} from "@angular/common";
+import {HttpClient, HttpHeaders} from "@angular/common/http";
 
 @Injectable({
   providedIn: 'root'

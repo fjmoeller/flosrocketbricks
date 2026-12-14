@@ -171,7 +171,7 @@ export class FileExportService {
       const options = {password: "soho0909", filenameEncoding: "utf-8"};
       const entries = await (new zip.ZipReader(new zip.BlobReader(blob), options)).getEntries();
       const model = entries.find(e => e.filename == "model.ldr");
-      if (model && model.getData) {
+      if (model && "getData" in model) {
         const blob = await model.getData(new zip.BlobWriter());
         return await blob.text();
       }

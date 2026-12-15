@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnInit, signal} from '@angular/core';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {
   AmbientLight,
@@ -43,7 +43,7 @@ export class ViewerComponent implements OnInit {
   computingTime: Observable<number> = this.dataCTSubject.asObservable();*/
 
   //determines if the loading icon will be shown
-  loadingFinished: boolean = true;
+  loadingFinished = signal(false);
 
   public ENABLE_SHADOWS: boolean = false;
 
@@ -60,7 +60,7 @@ export class ViewerComponent implements OnInit {
   }
 
   async showViewerMoc() {
-    this.loadingFinished = false;
+    this.loadingFinished.set(false);
     let group: Group;
 
       const model = await this.instructionService.getInstructionModel(this.inputLink, this.viewerVersion)
@@ -170,7 +170,7 @@ export class ViewerComponent implements OnInit {
     controls.update();
     renderer.render(scene, camera);
 
-    this.loadingFinished = true;
+    this.loadingFinished.set(true);
 
     update();
   }

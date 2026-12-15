@@ -9,7 +9,7 @@ import {TrailingSlashUrlSerializer} from "./trailing-slash-url-serializer";
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes,withDebugTracing()),
+    provideRouter(routes),
     {provide:UrlSerializer, useClass:TrailingSlashUrlSerializer},
     provideClientHydration(), provideHttpClient(withFetch())
   ]

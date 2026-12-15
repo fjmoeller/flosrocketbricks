@@ -20,15 +20,15 @@
         <div style="position: relative; width: 100%; height: 100%">
           <div
             style="display:flex; flex-direction:column; padding: 1rem; width: fit-content; position:absolute; top:0; right:0;">
-            @if (currentStepNumber > 0 && currentStepNumber <= instructionModel.instructionSteps.length && loadingFinished) {
-              <h3>{{ currentStepNumber }}/{{ instructionModel.instructionSteps.length }}</h3>
+            @if (currentStepNumber() > 0 && currentStepNumber() <= instructionModel.instructionSteps.length && loadingFinished()) {
+              <h3>{{ currentStepNumber() }}/{{ instructionModel.instructionSteps.length }}</h3>
             }
             <div style="width: 3rem;height: 3rem; align-self: end" id="axes-helper-content"></div>
           </div>
-          @if (loadingFinished) {
+          @if (loadingFinished()) {
             <div
               style="display:flex; justify-content: center; padding: 1rem; width: fit-content; position:absolute; bottom:0; right:0">
-              <button (click)="previousStep()" class="stepButton" [disabled]="currentStepNumber <= 0">
+              <button (click)="previousStep()" class="stepButton" [disabled]="currentStepNumber() <= 0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor"
                      class="bi bi-chevron-left"
                      viewBox="0 0 16 16">
@@ -37,7 +37,7 @@
                 </svg>
               </button>
               <button (click)="nextStep()" class="stepButton"
-                      [disabled]="currentStepNumber >= instructionModel.instructionSteps.length +1">
+                      [disabled]="currentStepNumber() >= instructionModel.instructionSteps.length +1">
                 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor"
                      class="bi bi-chevron-right"
                      viewBox="0 0 16 16">
@@ -52,28 +52,28 @@
             id="submodel-indicator-wrapper">
             <div id="submodel-indicator-content"
                  style="touch-action: none; height: 10rem; width: 10rem; position:relative">
-              <h3 class="m-0" style="top:0; left:0;">{{ currentSubmodelAmount }}x</h3>
+              <h3 class="m-0" style="top:0; left:0;">{{ currentSubmodelAmount() }}x</h3>
             </div>
           </div>
-          @if (!loadingFinished) {
+          @if (!loadingFinished()) {
             <div class="d-flex justify-content-center align-items-center pt-5">
               <div class="spinner-border" role="status">
               </div>
-              <span class="mx-2 text-coloring">{{ loadingText }}</span>
+              <span class="mx-2 text-coloring">{{ loadingText() }}</span>
             </div>
           }
-          @if (currentSubmodelAmount > 1 && loadingFinished) {
+          @if (currentSubmodelAmount() > 1 && loadingFinished()) {
             <div
               style="display:flex; justify-content: center; padding: 1rem; width: fit-content; position:absolute; top:0; left:0;">
-              <h3>{{ currentSubmodelAmount }}x</h3>
+              <h3>{{ currentSubmodelAmount() }}x</h3>
             </div>
           }
         </div>
-        @if (currentStepNumber === 0 && loadingFinished) {
+        @if (currentStepNumber() === 0 && loadingFinished()) {
           <app-instruction-cover [authors]="moc?.designer" [fileName]="file.name" [mocName]="moc?.title"
                                  [scale]="moc?.scale" [version]="version.version"></app-instruction-cover>
         }
-        @if (currentStepNumber > instructionModel.instructionSteps.length && loadingFinished) {
+        @if (currentStepNumber() > instructionModel.instructionSteps.length && loadingFinished()) {
           <app-instruction-download [file]="file" [internalColor]="moc?.internalColor"></app-instruction-download>
         }
       </div>

@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit, PLATFORM_ID} from '@angular/core';
+import {Component, Inject, OnDestroy, OnInit, PLATFORM_ID, signal} from '@angular/core';
 import {
   AmbientLight, AxesHelper,
   BufferGeometry,
@@ -64,12 +64,12 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
   moc?: Moc;
   file: File;
   version: Version;
-  loadingFinished: boolean = true;
-  loadingText: string = "Loading...";
+  loadingFinished = signal(false);
+  loadingText = signal("Loading...");
   renderingActive: boolean = false;
-  currentStepNumber: number = 0;
-  currentSubmodelAmount: number = 0;
-  isStepPage: boolean = false;
+  currentStepNumber = signal(0);
+  currentSubmodelAmount = signal(0);
+  isStepPage = signal(false);
 
   private ENABLE_SHADOWS = false;
   private ENABLE_SSAO: boolean = false;
@@ -157,10 +157,12 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
       files: [],
       versionExtra: ""
     };
+    this.instructionSettings = this.instructionSettingsService.getInstructionSettings();
   }
 
   async ngOnInit() {
     this.route.paramMap.subscribe(async paramMap => {
+
       const moc = this.mocGrabberService.getMoc(Number(paramMap.get('id')) || 0);
       this.moc = moc;
       const version = moc?.versions.find(v => v.version.toLowerCase() === paramMap.get('version')?.toLowerCase());
@@ -169,7 +171,7 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
       if (moc && file && file.instructions) {
         this.file = file;
         this.version = version;
-        this.currentStepNumber = initialStep;
+        this.currentStepNumber.set(initialStep);
         await this.refreshPage();
       }
     });
@@ -177,7 +179,7 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
 
   async refreshPage() {
     this.instructionSettings = this.instructionSettingsService.getInstructionSettings();
-    this.loadingFinished = false;
+    this.loadingFinished.set(false);
     if (this.file.instructions && isPlatformBrowser(this.platform)) {
       this.metaService.setDefaultTags(this.file.name + " Online Instructions - FlosRocketBricks", window.location.href);
       this.instructionModel = await this.instructionService.getInstructionModel(this.file.link, this.file.instructions, this.instructionSettings.prevInterpolationColor, this.instructionSettings.prevInterpolationPercentage, new Color(this.instructionSettings.defaultAnyColor));
@@ -329,37 +331,29 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
       this.instructionWrapper.style.height = this.contentWrapper.clientHeight + "px";
       this.renderer.setSize(this.contentWrapper.clientWidth, this.contentWrapper.clientHeight);
 
-      if (this.instructionSettings.enableAutoZoom && this.isStepPage) {
+      if (this.instructionSettings.enableAutoZoom && this.isStepPage()) {
         this.adjustCameraToModel(this.currentStepModel.newPartsModel, this.mainCamera, this.mainContent, this.instructionSettings.autoZoomFactor, this.instructionSettings.minimalAutoZoom);
       }
     });
   }
 
   previousStep() {
-    if (this.currentStepNumber <= 0) return;
-    this.currentStepNumber -= 1;
+    if (this.currentStepNumber() <= 0) return;
+    this.currentStepNumber.update(s=>s-1);
     this.refreshStep();
     this.changeStepInPath();
   }
 
   nextStep() {
-    if (this.currentStepNumber >= this.instructionModel.instructionSteps.length + 1) return;
-    this.currentStepNumber += 1;
+    if (this.currentStepNumber() >= this.instructionModel.instructionSteps.length + 1) return;
+    this.currentStepNumber.update(s=>s+1);
     this.refreshStep();
     this.changeStepInPath();
   }
 
   private changeStepInPath(): void {
-    const pathSegments = this.location.path().split('/');
-    if (pathSegments.length === 6) {
-      pathSegments[pathSegments.length - 1] = this.currentStepNumber + "";
-      const newPath = pathSegments.join('/') + '/';
-      this.location.replaceState(newPath);
-    } else {
-      pathSegments[pathSegments.length - 2] = this.currentStepNumber + "";
-      const newPath = pathSegments.join('/');
-      this.location.replaceState(newPath);
-    }
+    const p = this.route.snapshot.paramMap;
+    this.location.replaceState(`/instruction-viewer/${p.get('id')}/${p.get('version')}/${p.get('file')}/${this.currentStepNumber()}/`);
   }
 
   private updateControls(camera: OrthographicCamera, cameraTarget: Vector3, cameraCoordinates: Spherical,
@@ -420,9 +414,9 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
   private refreshStep(): void {
     this.clearScenes();
 
-    this.isStepPage = this.currentStepNumber <= this.instructionModel.instructionSteps.length && this.currentStepNumber > 0;
+    this.isStepPage.set( this.currentStepNumber() <= this.instructionModel.instructionSteps.length && this.currentStepNumber() > 0);
     //if it's not a page a step is being shown at then skip it
-    if (!this.isStepPage) {
+    if (!this.isStepPage()) {
       this.instructionWrapper.style.height = this.contentWrapper.clientHeight + "px";
       this.canvas.style.height = this.contentWrapper.clientHeight + "px";
       this.backgroundPartlistContent.style.height = this.partListContent.clientHeight + "px";
@@ -434,8 +428,8 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
     }
 
     //fetch new step
-    this.currentStepModel = this.instructionService.getModelByStep(this.instructionModel, this.currentStepNumber - 1);
-    this.currentSubmodelAmount = this.currentStepModel.parentSubmodelAmount;
+    this.currentStepModel = this.instructionService.getModelByStep(this.instructionModel, this.currentStepNumber() - 1);
+    this.currentSubmodelAmount.set(this.currentStepModel.parentSubmodelAmount);
 
     //create the divs and scenes for the new parts of the part list
     this.updatePartListScenes();
@@ -614,7 +608,7 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
     newPartsBox.getCenter(this.currentStepModel.prevPartsModel.position).multiplyScalar(-1);
     newPartsBox.getCenter(this.currentStepModel.newPartsModel.position).multiplyScalar(-1);
 
-    if (this.instructionSettings.enableAutoZoom && this.isStepPage) {
+    if (this.instructionSettings.enableAutoZoom && this.isStepPage()) {
       this.adjustCameraToModel(this.currentStepModel.newPartsModel, this.mainCamera, this.mainContent, this.instructionSettings.autoZoomFactor, this.instructionSettings.minimalAutoZoom);
     }
 
@@ -640,7 +634,7 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
   }
 
   private updateSubmodelIndicatorScene() {
-    if (this.isStepPage && this.currentStepModel.parentSubmodelModel) {
+    if (this.isStepPage() && this.currentStepModel.parentSubmodelModel) {
       //enable the div with that'll hold the model
       this.submodelIndicatorWrapper.style.display = 'block';
       this.backgroundSubmodelIndicator.style.display = 'block';
@@ -839,7 +833,7 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
 
   private startRenderLoop() {
 
-    this.loadingFinished = true;
+    this.loadingFinished.set(true);
     this.renderingActive = true;
 
     let composer: EffectComposer;
@@ -855,7 +849,7 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
     }
 
     const update = () => {
-      if (this.clock.getElapsedTime() > (1 / this.instructionSettings.maxFps) && this.loadingFinished) {
+      if (this.clock.getElapsedTime() > (1 / this.instructionSettings.maxFps) && this.loadingFinished()) {
         this.clock.start();
 
         //MAIN SCENE
@@ -872,7 +866,7 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
         if (this.ENABLE_SSAO)
           composer!.render();
 
-        if (this.instructionSettings.enableAxisHelper && this.isStepPage) {
+        if (this.instructionSettings.enableAxisHelper && this.isStepPage()) {
           //AXIS HELPER HERE
           const axesRectElement = this.axesHelperContent.getBoundingClientRect();
           const coords = this.mainCameraPosition.clone();
@@ -885,7 +879,7 @@ export class InstructionViewerComponent implements OnInit, OnDestroy {
         }
 
         //SUBMODEL INDICATOR SCENE
-        if (this.submodelIndicatorGroup && this.isStepPage) {
+        if (this.submodelIndicatorGroup && this.isStepPage()) {
           this.updateControls(this.submodelIndicatorCamera, new Vector3(0, 0, 0), this.submodelIndicatorCameraCoordinates, 1, false,
             this.instructionSettings.partListCameraZoomSpeed, this.instructionSettings.partListMinCameraZoom, this.instructionSettings.partListMaxCameraZoom,
             this.instructionSettings.partListCameraRotationSpeed, this.submodelIndicatorScene.userData["bb"]);

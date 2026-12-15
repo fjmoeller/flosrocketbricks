@@ -24,7 +24,7 @@ export class CardComponent implements OnInit {
   constructor(private metaService: MetaService) { }
 
   ngOnInit(): void {
-    this.link = this.metaService.getPageMocLink(this.id,this.title)+".";
+    this.link = this.metaService.getPageMocLink(this.id,this.title);
   }
 
 }
